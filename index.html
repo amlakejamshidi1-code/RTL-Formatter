@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTL Formatter — Convert LTR Persian text to clean RTL</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/css/vazirmatn.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f7f9;
+    --panel-bg: #ffffff;
+    --border: #d9d9e3;
+    --text: #1f2328;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #15803d;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: Vazirmatn, system-ui, Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    direction: rtl;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-bg);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  header h1 span {
+    font-size: 0.85rem;
+    padding: 0.15rem 0.5rem;
+    background: #eef2ff;
+    color: var(--accent);
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  main {
+    flex: 1;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel header {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    background: #f3f4f6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel h2 {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .panel .body {
+    flex: 1;
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  textarea {
+    width: 100%;
+    height: 100%;
+    font-family: Vazirmatn, monospace;
+    font-size: 1rem;
+    line-height: 1.7;
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--text);
+    background: transparent;
+    direction: rtl;
+    white-space: pre-wrap;
+    unicode-bidi: plaintext;
+  }
+
+  textarea::placeholder { color: #9ca3af; }
+
+  .controls {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--border);
+    background: #f3f4f6;
+    border-bottom-right-radius: 9px;
+    border-bottom-left-radius: 9px;
+    justify-content: flex-end;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 0.55rem 1rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.15s, transform 0.05s;
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { transform: translateY(1px); }
+
+  button.secondary {
+    background: #e5e7eb;
+    color: var(--text);
+  }
+
+  button.secondary:hover { background: #d1d5db; }
+
+  button[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hint {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 1rem 1.5rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--panel-bg);
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; padding: 1rem; }
+    header { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>RTL Formatter <span>راست‌به‌چپ کردن متن</span></h1>
+</header>
+
+<main>
+  <section class="panel">
+    <header>
+      <h2>ورودی</h2>
+    </header>
+    <div class="body">
+      <textarea id="inputText" placeholder="متن فارسی که در ترمینال یا محیط LTR به‌هم ریخته است، اینجا بنویسید..."></textarea>
+    </div>
+    <div class="controls">
+      <button type="button" class="secondary" id="clearBtn">پاک کردن</button>
+      <button type="button" class="primary" id="formatBtn">فرمت‌سازی و نمایش خروجی</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <header>
+      <h2>خروجی (RTL)</h2>
+    </header>
+    <div class="body">
+      <div id="outputText" dir="rtl" style="white-space: pre-wrap; unicode-bidi: plaintext;"></div>
+    </div>
+    <div class="controls">
+      <button type="button" class="secondary" id="copyBtn" disabled>کپی خروجی</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  RTL Formatter · HTML/CSS/JS خالی از وابستگی · فونت Vazirmatn
+</footer>
+
+<script>
+(function () {
+  const inputEl = document.getElementById('inputText');
+  const outputEl = document.getElementById('outputText');
+  const formatBtn = document.getElementById('formatBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  function updateOutput() {
+    const value = inputEl.value;
+    outputEl.textContent = value;
+    copyBtn.disabled = !value.trim();
+  }
+
+  formatBtn.addEventListener('click', function () {
+    // فاز ۱: فقط نمایش همان متن input در خروجی با جهت RTL.
+    // نرمال‌سازی و فرمت‌سازی در فاز ۳ اضافه می‌شود.
+    updateOutput();
+    outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  inputEl.addEventListener('input', updateOutput);
+
+  copyBtn.addEventListener('click', async function () {
+    const text = outputEl.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'کپی شد ✓';
+      copyBtn.classList.add('primary');
+      setTimeout(function () {
+        copyBtn.textContent = prev;
+        copyBtn.classList.remove('primary');
+      }, 1500);
+    } catch (err) {
+      console.error('کپی انجام نشد:', err);
+    }
+  });
+
+  clearBtn.addEventListener('click', function () {
+    inputEl.value = '';
+    outputEl.textContent = '';
+    copyBtn.disabled = true;
+    inputEl.focus();
+  });
+})();
+</script>
+
+</body>
+</html>
