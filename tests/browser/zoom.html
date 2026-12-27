@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<style>
+  body { font-family: Tahoma, sans-serif; font-size: 28px; margin: 16px; background:#fff; color:#111; }
+  .row { padding: 8px 0; border-bottom: 1px solid #ddd; }
+  .lbl { font-family: monospace; font-size: 14px; color: #666; direction: ltr; text-align: left; }
+  .t { direction: rtl; white-space: pre-wrap; unicode-bidi: plaintext; line-height: 1.9; }
+</style></head>
+<body>
+<div id="host"></div>
+<script>
+const LRM = '\u200E';
+const cases = [
+  ['paren plain',        'نسخه (beta) است'],
+  ['paren lrm-outside',  'نسخه ' + LRM + '(beta)' + LRM + ' است'],
+  ['paren lrm-inside',   'نسخه (' + LRM + 'beta' + LRM + ') است'],
+  ['bracket plain',      'گزارش [beta] آمد'],
+  ['bracket lrm-outside','گزارش ' + LRM + '[beta]' + LRM + ' آمد'],
+  ['quote plain',        'گفت «hello world» را دیدم.'],
+  ['quote lrm-inside',   'گفت «' + LRM + 'hello world' + LRM + '» را دیدم.'],
+  ['amp plain',          'سلام A & B خوب'],
+  ['amp lrm',            'سلام ' + LRM + 'A & B' + LRM + ' خوب'],
+  ['degree plain',       'دما 25° است'],
+  ['degree lrm',         'دما ' + LRM + '25°' + LRM + ' است'],
+  ['percent plain',      'درصد 50% است'],
+  ['percent lrm',        'درصد ' + LRM + '50%' + LRM + ' است'],
+  ['tilde lrm',          'مسیر ' + LRM + '~/Projects/foo' + LRM + ' را باز کن'],
+  ['cplus lrm',          'زبان ' + LRM + 'C++' + LRM + ' خوب است'],
+];
+const host = document.getElementById('host');
+for (const [name, text] of cases) {
+  const row = document.createElement('div'); row.className = 'row';
+  const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = name;
+  const t = document.createElement('div'); t.className = 't'; t.textContent = text;
+  row.appendChild(lbl); row.appendChild(t); host.appendChild(row);
+}
+</script>
+</body></html>

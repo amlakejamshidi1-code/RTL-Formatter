@@ -237,6 +237,10 @@
   RTL Formatter · HTML/CSS/JS خالی از وابستگی · فونت Vazirmatn
 </footer>
 
+<script src="src/normalize.js"></script>
+<script src="src/segments.js"></script>
+<script src="src/unwrap.js"></script>
+<script src="src/direction.js"></script>
 <script>
 (function () {
   const inputEl = document.getElementById('inputText');
@@ -269,15 +273,35 @@
     }).join('\n');
   }
 
+  // فاز ۳: موتور فرمت‌سازی — نرمال‌سازی نویسه‌ها + حفظ بلوک‌های کد + unwrap خطوط ترمینال
+  // + کنترل جهت ران‌های لاتین/عدد/URL با LRM.
+  // بلوک‌های کد (```...```) اصلاً نرمال‌سازی/unwrap/جهت‌دهی نمی‌شوند تا محتوای کد دست‌نخورده بماند.
+  const RF = window.RtlFormatter || {};
+  const normalizeText = RF.normalizeText || function (t) { return t; };
+  const splitSegments = RF.splitSegments || function (t) { return [{ type: 'text', content: t }]; };
+  const unwrapParagraphs = RF.unwrapParagraphs || function (t) { return t; };
+  const applyDirection = RF.applyDirection || function (t) { return t; };
+
+  function formatText(text) {
+    if (!text) return '';
+    const segments = splitSegments(String(text).replace(/\r\n?/g, '\n'));
+    const out = segments.map(function (seg) {
+      if (seg.type === 'code') return seg.content;
+      const normalized = normalizeText(seg.content);
+      const unwrapped = unwrapParagraphs(normalized);
+      return applyDirection(unwrapped);
+    }).join('\n');
+    return ensureRtlBase(out);
+  }
+
   function updateOutput() {
     const value = inputEl.value;
-    outputEl.textContent = ensureRtlBase(value);
+    outputEl.textContent = formatText(value);
     copyBtn.disabled = !value.trim();
   }
 
   formatBtn.addEventListener('click', function () {
-    // فاز ۱: فقط نمایش همان متن input در خروجی با جهت RTL.
-    // نرمال‌سازی و فرمت‌سازی در فاز ۳ اضافه می‌شود.
+    // فاز ۳: فرمت‌سازی کامل (نرمال‌سازی + unwrap + کنترل جهت) در updateOutput.
     updateOutput();
     outputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });

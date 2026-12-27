@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<style>
+  body { font-family: Tahoma, sans-serif; font-size: 18px; margin: 16px; background:#fff; color:#111; }
+  h1 { font-size: 18px; }
+  .row { display: grid; grid-template-columns: 70px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid #ddd; }
+  .lbl { font-family: monospace; font-size: 12px; color: #666; direction: ltr; text-align: left; }
+  .t { direction: rtl; white-space: pre-wrap; unicode-bidi: plaintext; overflow-wrap: anywhere; line-height: 1.7; }
+</style></head>
+<body>
+<h1>Compare: plain vs LRM variants</h1>
+<div id="host"></div>
+<script>
+const RLM = '\u200F', LRM = '\u200E';
+const cases = [
+  ['minus',   'دما -5 درجه است',                 'دما ' + LRM + '-5' + LRM + ' درجه است'],
+  ['plus',    'امتیاز +10 گرفت',                 'امتیاز ' + LRM + '+10' + LRM + ' گرفت'],
+  ['hash',    'تگ #fa خوب است',                  'تگ ' + LRM + '#fa' + LRM + ' خوب است'],
+  ['at',      'کاربر @ali آمد',                  'کاربر ' + LRM + '@ali' + LRM + ' آمد'],
+  ['dollar',  'قیمت $5 است',                     'قیمت ' + LRM + '$5' + LRM + ' است'],
+  ['paren',   'نسخه (beta) است',                 'نسخه ' + LRM + '(beta)' + LRM + ' است'],
+  ['bracket', 'گزارش [beta] آمد',                'گزارش ' + LRM + '[beta]' + LRM + ' آمد'],
+  ['tilde',   'مسیر ~/Projects/foo را باز کن',   'مسیر ' + LRM + '~/Projects/foo' + LRM + ' را باز کن'],
+  ['url',     'به https://example.com/a-b مراجعه کن.', 'به ' + LRM + 'https://example.com/a-b' + LRM + ' مراجعه کن.'],
+  ['dot',     'سلام world. خوبی؟',               'سلام ' + LRM + 'world' + LRM + '. خوبی؟'],
+  ['colon',   'نامش world: فایل index.html است.','نامش ' + LRM + 'world' + LRM + ': فایل index.html است.'],
+  ['quote',   'گفت «hello world» را دیدم.',      'گفت «' + LRM + 'hello world' + LRM + '» را دیدم.'],
+  ['cplus',   'زبان C++ خوب است',                'زبان ' + LRM + 'C++' + LRM + ' خوب است'],
+  ['amp',     'سلام A & B خوب',                  'سلام ' + LRM + 'A & B' + LRM + ' خوب'],
+  ['percent', 'درصد 50% است',                    'درصد ' + LRM + '50%' + LRM + ' است'],
+  ['v2',      'نسخه v2.0-beta است',              'نسخه ' + LRM + 'v2.0-beta' + LRM + ' است'],
+];
+const host = document.getElementById('host');
+for (const [name, a, b] of cases) {
+  for (const [tag, text] of [['plain', a], ['lrm', b]]) {
+    const row = document.createElement('div'); row.className = 'row';
+    const lbl = document.createElement('div'); lbl.className = 'lbl'; lbl.textContent = name + ' ' + tag;
+    const t = document.createElement('div'); t.className = 't'; t.textContent = text;
+    row.appendChild(lbl); row.appendChild(t); host.appendChild(row);
+  }
+}
+</script>
+</body></html>

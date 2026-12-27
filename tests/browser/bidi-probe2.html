@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<style>
+  body { font-family: Tahoma, sans-serif; font-size: 16px; margin: 20px; }
+  .t { direction: rtl; white-space: pre-wrap; unicode-bidi: plaintext; overflow-wrap: anywhere; line-height: 1.7; }
+</style></head>
+<body>
+<div id="host"></div>
+<pre id="result"></pre>
+<script>
+const RLM = '\u200F', LRM = '\u200E';
+const cases = [
+  ['minus', 'دما -5 درجه است'],
+  ['minus-lrm', 'دما \u200E-5 درجه است'],
+  ['plus', 'امتیاز +10 گرفت'],
+  ['hash', 'تگ #fa خوب است'],
+  ['hash-lrm', 'تگ \u200E#fa\u200E خوب است'],
+  ['at', 'کاربر @ali آمد'],
+  ['email', 'ایمیل ali@example.com را بفرست'],
+  ['paren-fa', 'سلام (خوبی؟) دنیا'],
+  ['bracket', 'گزارش [beta] آمد'],
+  ['bracket-lrm', 'گزارش \u200E[beta]\u200E آمد'],
+  ['guillemet-latin', 'سلام «world» خوبی'],
+  ['straight-quote', 'سلام "world" خوبی'],
+  ['excl-end', 'سلام world!'],
+  ['excl-mid', 'سلام world! خوبی؟'],
+  ['num-start', '123 نفر آمدند'],
+  ['pi', '3.14 مقدار پی است'],
+  ['range', 'سلام 3 تا 4 خوب'],
+  ['percent-end', 'درصد 50% است'],
+  ['tilde-path', 'مسیر ~/Projects/foo را باز کن'],
+  ['win-path', 'پوشه C:\\test را ببین'],
+  ['version', 'نسخه v2.0-beta است'],
+  ['slash-date', 'تاریخ 2026/12/27 است'],
+  ['comma-num', 'مقدار 1,000 است'],
+  ['dot-mid', 'سلام world. خوبی؟'],
+  ['dot-mid-rlm', 'سلام world\u200F. خوبی؟'],
+  ['question-after-latin', 'سلام world? خوبی؟'],
+  ['colon-after-latin', 'سلام world: خوبی؟'],
+  ['semicolon', 'سلام world؛ خوبی؟'],
+  ['latin-run-punct', 'این test. است'],
+  ['mixed-end', 'این یک test است.'],
+  ['amp', 'سلام A & B خوب'],
+  ['amp-lrm', 'سلام \u200EA & B\u200E خوب'],
+  ['c-plus', 'زبان C++ خوب است'],
+  ['c-sharp', 'زبان C# خوب است'],
+  ['angle', 'تگ <div> است'],
+  ['dollar', 'قیمت $5 است'],
+  ['dollar-lrm', 'قیمت \u200E$5\u200E است'],
+  ['degree', 'دما 25° است'],
+  ['ratio', 'نسبت 3:2 است'],
+];
+
+const host = document.getElementById('host');
+const res = {};
+for (const [name, text] of cases) {
+  const el = document.createElement('div');
+  el.className = 't';
+  el.textContent = text;
+  host.appendChild(el);
+  const tn = el.firstChild;
+  const r = document.createRange();
+  const chars = [];
+  for (let i = 0; i < tn.textContent.length; i++) {
+    r.setStart(tn, i); r.setEnd(tn, i + 1);
+    const rects = r.getClientRects();
+    const rect = rects.length ? rects[0] : r.getBoundingClientRect();
+    chars.push({ i, ch: tn.textContent[i], x: Math.round(rect.left), y: Math.round(rect.top) });
+  }
+  const lines = {};
+  for (const c of chars) (lines[c.y] = lines[c.y] || []).push(c);
+  const visual = Object.values(lines).map(arr => arr.sort((a, b) => a.x - b.x).map(c => c.ch).join(''));
+  res[name] = { logical: text, visual };
+}
+document.getElementById('result').textContent = JSON.stringify(res, null, 1);
+</script>
+</body></html>

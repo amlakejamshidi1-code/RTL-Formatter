@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<style>
+  body { font-family: Tahoma, sans-serif; font-size: 16px; margin: 20px; }
+  .t { direction: rtl; white-space: pre-wrap; unicode-bidi: plaintext; overflow-wrap: anywhere; line-height: 1.7; }
+</style></head>
+<body>
+<div id="host"></div>
+<pre id="result"></pre>
+<script>
+const RLM = '\u200F', LRM = '\u200E';
+const cases = [
+  ['plain', 'سلام world.'],
+  ['lrm-after', 'سلام world' + LRM + '.'],
+  ['lrm-both', 'سلام ' + LRM + 'world' + LRM + '.'],
+  ['paren', 'نسخه (beta) است'],
+  ['paren-lrm', 'نسخه ' + LRM + '(beta)' + LRM + ' است'],
+  ['paren-inner', 'نسخه (' + LRM + 'beta' + LRM + ') است'],
+  ['url', 'به https://example.com/a-b مراجعه کن.'],
+  ['url-lrm', 'به ' + LRM + 'https://example.com/a-b' + LRM + ' مراجعه کن.'],
+  ['digits', 'نسخه 2.0.1 منتشر شد.'],
+  ['digits-lrm', 'نسخه ' + LRM + '2.0.1' + LRM + ' منتشر شد.'],
+  ['start-latin', 'Git یک ابزار است.'],
+  ['start-latin-rlm', RLM + 'Git یک ابزار است.'],
+  ['start-latin-lrm', LRM + 'Git یک ابزار است.'],
+  ['comma', 'سلام world، خوبی؟'],
+  ['comma-lrm', 'سلام world' + LRM + '، خوبی؟'],
+  ['colon', 'نامش world: فایل index.html است.'],
+  ['colon-lrm', 'نامش world' + LRM + ': فایل index.html است.'],
+  ['quote', 'گفت «hello world» را دیدم.'],
+  ['num-at-end', 'تعداد 42'],
+  ['num-paren', 'تعداد (42) است'],
+  ['latin-mid', 'این یک world-test است.'],
+  ['latin-end', 'این یک test است'],
+  ['eng-sentence', 'This is an English sentence.'],
+];
+
+const host = document.getElementById('host');
+const res = {};
+for (const [name, text] of cases) {
+  const el = document.createElement('div');
+  el.className = 't';
+  el.textContent = text;
+  host.appendChild(el);
+  const tn = el.firstChild;
+  const r = document.createRange();
+  const chars = [];
+  for (let i = 0; i < tn.textContent.length; i++) {
+    r.setStart(tn, i); r.setEnd(tn, i + 1);
+    const rects = r.getClientRects();
+    const rect = rects.length ? rects[0] : r.getBoundingClientRect();
+    chars.push({ i, ch: tn.textContent[i], x: Math.round(rect.left), y: Math.round(rect.top) });
+  }
+  const lines = {};
+  for (const c of chars) (lines[c.y] = lines[c.y] || []).push(c);
+  const visual = Object.values(lines).map(arr => arr.sort((a, b) => a.x - b.x).map(c => c.ch).join(''));
+  res[name] = { logical: JSON.stringify(text), visual: visual.map(v => JSON.stringify(v)) };
+}
+document.getElementById('result').textContent = JSON.stringify(res, null, 1);
+</script>
+</body></html>

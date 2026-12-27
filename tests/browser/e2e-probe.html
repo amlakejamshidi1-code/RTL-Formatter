@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="UTF-8">
+<style>
+  body { font-family: Tahoma, sans-serif; font-size: 16px; margin: 20px; }
+  .t { direction: rtl; white-space: pre-wrap; unicode-bidi: plaintext; overflow-wrap: anywhere; line-height: 1.7; }
+</style></head>
+<body>
+<div id="host"></div>
+<pre id="result"></pre>
+<script>
+// This probe mirrors index.html's pipeline by loading the same src modules.
+// It reports, for each scenario, the rendered visual character order per line.
+</script>
+<script src="../../src/normalize.js"></script>
+<script src="../../src/segments.js"></script>
+<script src="../../src/unwrap.js"></script>
+<script src="../../src/direction.js"></script>
+<script>
+const RF = window.RtlFormatter;
+const RLM = '\u200F';
+const STRONG_RTL_RE = /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+const STRONG_LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u058F]/g;
+function ensureRtlBase(text) {
+  return text.split('\n').map(function (line) {
+    if (!line) return line;
+    const rtlCount = (line.match(STRONG_RTL_RE) || []).length;
+    const ltrCount = (line.match(STRONG_LTR_RE) || []).length;
+    if (rtlCount > 0 && rtlCount >= ltrCount) {
+      const rtlPos = line.search(STRONG_RTL_RE);
+      const ltrPos = line.search(STRONG_LTR_RE);
+      if (ltrPos !== -1 && (rtlPos === -1 || ltrPos < rtlPos)) return RLM + line;
+    }
+    return line;
+  }).join('\n');
+}
+function formatText(text) {
+  if (!text) return '';
+  const segments = RF.splitSegments(text.replace(/\r\n?/g, '\n'));
+  const out = segments.map(seg => seg.type === 'code' ? seg.content : ensureRtlBase(RF.applyDirection(RF.unwrapParagraphs(RF.normalizeText(seg.content))))).join('\n');
+  return out;
+}
+const scenarios = [
+  ['ar-normalize', 'كتاب من   خوب است'],
+  ['unwrap', 'اين يك متن\nشكسته است كه\nبايد به هم بچسبد.'],
+  ['latin-in-persian', 'سلام world. خوبی؟'],
+  ['cplus', 'زبان C++ خوب است'],
+  ['minus', 'دما -5 درجه است'],
+  ['url', 'به https://example.com/a-b مراجعه کن.'],
+  ['code-block', 'سلام\n```js\nconst x = 1; // كتاب\n```\nخداحافظ'],
+  ['list', '- یک\n- دو\n\nپاراگراف بعدی'],
+  ['mixed-start', 'Git یک ابزار است.'],
+  ['pure-latin', 'This is an English sentence.'],
+];
+const host = document.getElementById('host');
+const res = {};
+for (const [name, input] of scenarios) {
+  const out = formatText(input);
+  const el = document.createElement('div');
+  el.className = 't';
+  el.textContent = out;
+  host.appendChild(el);
+  // measure visual order per line
+  const tn = el.firstChild;
+  const chars = [];
+  const r = document.createRange();
+  const text = tn.textContent;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\n') continue;
+    r.setStart(tn, i); r.setEnd(tn, i + 1);
+    const rects = r.getClientRects();
+    const rect = rects.length ? rects[0] : r.getBoundingClientRect();
+    chars.push({ i, ch: text[i], x: Math.round(rect.left), y: Math.round(rect.top) });
+  }
+  const lineMap = {};
+  for (const c of chars) (lineMap[c.y] = lineMap[c.y] || []).push(c);
+  const visualLines = Object.keys(lineMap).sort((a,b)=>a-b).map(y => lineMap[y].sort((a,b)=>a.x-b.x).map(c=>c.ch).join(''));
+  res[name] = { input, output: out, visual: visualLines };
+}
+document.getElementById('result').textContent = JSON.stringify(res, null, 1);
+</script>
+</body></html>
