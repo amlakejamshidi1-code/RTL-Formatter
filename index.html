@@ -124,6 +124,19 @@
 
   textarea::placeholder { color: #9ca3af; }
 
+  /* فاز ۲: رندر پایه‌ی RTL خروجی — جهت پایه rtl، جهت هر پاراگراف بر اساس اولین حرف قوی
+     (unicode-bidi: plaintext)، حفظ خطوط و فاصله‌ها (pre-wrap) */
+  .output {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    direction: rtl;
+    white-space: pre-wrap;
+    unicode-bidi: plaintext;
+    overflow-wrap: anywhere;
+    min-height: 1.7em;
+  }
+
   .controls {
     display: flex;
     gap: 0.6rem;
@@ -212,7 +225,7 @@
       <h2>خروجی (RTL)</h2>
     </header>
     <div class="body">
-      <div id="outputText" dir="rtl" style="white-space: pre-wrap; unicode-bidi: plaintext;"></div>
+      <div id="outputText" class="output" dir="rtl"></div>
     </div>
     <div class="controls">
       <button type="button" class="secondary" id="copyBtn" disabled>کپی خروجی</button>
@@ -232,9 +245,33 @@
   const copyBtn = document.getElementById('copyBtn');
   const clearBtn = document.getElementById('clearBtn');
 
+  // فاز ۲: جهت پایه‌ی خطوط فارسی که با کلمه‌ی لاتین (Git، npm، Error و...) شروع می‌شوند.
+  // با unicode-bidi: plaintext جهت پایه‌ی هر خط از اولین حرف قوی تعیین می‌شود؛ پس خطی مثل
+  // «Git یک ابزار است.» چپ‌به‌راست چیده می‌شد. اگر خط فارسی‌محور باشد (حروف فارسی >= لاتین)
+  // و اولین حرف قوی‌اش لاتین باشد، یک RLM (U+200F) به ابتدای خط اضافه می‌کنیم تا RTL بماند.
+  const RLM = '\u200F';
+  const STRONG_RTL_RE = /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+  const STRONG_LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u058F]/g;
+
+  function ensureRtlBase(text) {
+    return text.split('\n').map(function (line) {
+      if (!line) return line;
+      const rtlCount = (line.match(STRONG_RTL_RE) || []).length;
+      const ltrCount = (line.match(STRONG_LTR_RE) || []).length;
+      if (rtlCount > 0 && rtlCount >= ltrCount) {
+        const rtlPos = line.search(STRONG_RTL_RE);
+        const ltrPos = line.search(STRONG_LTR_RE);
+        if (ltrPos !== -1 && (rtlPos === -1 || ltrPos < rtlPos)) {
+          return RLM + line;
+        }
+      }
+      return line;
+    }).join('\n');
+  }
+
   function updateOutput() {
     const value = inputEl.value;
-    outputEl.textContent = value;
+    outputEl.textContent = ensureRtlBase(value);
     copyBtn.disabled = !value.trim();
   }
 
