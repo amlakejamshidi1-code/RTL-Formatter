@@ -34,7 +34,7 @@ const driver = `
   themeToggle.click();
   const toggledTheme = document.documentElement.dataset.theme;
   check('theme toggles', toggledTheme !== initialTheme, 'initial=' + initialTheme + ' toggled=' + toggledTheme);
-  check('theme icon updates', themeToggle.textContent === (toggledTheme === 'dark' ? '☀️' : '🌙'), 'icon=' + themeToggle.textContent);
+  check('theme icon updates', themeToggle.textContent === (toggledTheme === 'dark' ? '🌙' : '☀️'), 'icon=' + themeToggle.textContent);
   themeToggle.click();
   check('theme restores', document.documentElement.dataset.theme === initialTheme, 'got=' + document.documentElement.dataset.theme);
 

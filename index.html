@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RTL Formatter — Convert LTR Persian text to clean RTL</title>
+<title>فرمت‌کننده متن فارسی</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/css/vazirmatn.css" rel="stylesheet">
 <script>
@@ -19,35 +19,34 @@
 </script>
 <style>
   :root {
-    --bg: #f7f7f9;
+    --bg: #ffffff;
     --panel-bg: #ffffff;
-    --border: #d9d9e3;
-    --text: #1f2328;
-    --muted: #6b7280;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
-    --success: #15803d;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --radius: 10px;
+    --secondary-bg: #f1f5f9;
+    --secondary-hover: #e2e8f0;
+    --success: #16a34a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --radius: 12px;
+    --radius-sm: 8px;
   }
 
   html[data-theme="dark"] {
-    --bg: #0f1115;
-    --panel-bg: #1a1d24;
-    --border: #2a2f3a;
-    --text: #e6e8eb;
-    --muted: #9aa3b2;
-    --accent: #3b82f6;
-    --accent-hover: #2563eb;
+    --bg: #0f172a;
+    --panel-bg: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #06b6d4;
+    --accent-hover: #0891b2;
+    --secondary-bg: #0f172a;
+    --secondary-hover: #334155;
     --success: #22c55e;
-    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   }
-
-  html[data-theme="dark"] header h1 span { background: #1e2a4a; }
-  html[data-theme="dark"] .panel header { background: #22262f; }
-  html[data-theme="dark"] .controls { background: #22262f; }
-  html[data-theme="dark"] button.secondary { background: #2a2f3a; color: var(--text); }
-  html[data-theme="dark"] button.secondary:hover { background: #343a46; }
 
   * { box-sizing: border-box; }
   html, body {
@@ -65,53 +64,77 @@
     flex-direction: column;
   }
 
-  header {
-    padding: 1.5rem 1rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel-bg);
-  }
-
-  header h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  header h1 span {
-    font-size: 0.85rem;
-    padding: 0.15rem 0.5rem;
-    background: #eef2ff;
-    color: var(--accent);
-    border-radius: 6px;
-    font-weight: 500;
-  }
-
-  header {
+  /* Header */
+  .app-header {
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 1.5rem 1.5rem 1rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
   }
 
-  .icon-btn {
-    font-family: inherit;
-    font-size: 1.1rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel-bg);
-    color: var(--text);
+  .header-title h1 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .header-title p {
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  /* Theme toggle (switch + icon) */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: transparent;
+    border: none;
     cursor: pointer;
+    padding: 0.25rem;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .theme-icon {
+    font-size: 1.25rem;
     line-height: 1;
   }
-  .icon-btn:hover { background: var(--bg); }
 
+  .switch {
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: var(--accent);
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.2s;
+    transform: translateX(0);
+  }
+
+  html[data-theme="dark"] .switch-thumb {
+    transform: translateX(-20px);
+  }
+
+  /* Main two-column layout */
   main {
     flex: 1;
-    padding: 1.5rem;
+    padding: 0.5rem 1.5rem 1.5rem;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
@@ -120,6 +143,13 @@
     width: 100%;
   }
 
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Panels */
   .panel {
     background: var(--panel-bg);
     border: 1px solid var(--border);
@@ -127,38 +157,38 @@
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
-  .panel header {
-    padding: 0.9rem 1rem;
-    border-bottom: 1px solid var(--border);
-    border-top-left-radius: 9px;
-    border-top-right-radius: 9px;
-    background: #f3f4f6;
+  .panel-header {
+    padding: 0.85rem 1rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid var(--border);
   }
 
-  .panel h2 {
+  .panel-header h2 {
     margin: 0;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
   }
 
-  .panel .body {
+  .panel-header .panel-icon {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  .panel-body {
     flex: 1;
     padding: 1rem;
-    overflow: visible;
+    position: relative;
   }
 
   textarea {
     width: 100%;
-    height: auto;
-    min-height: 200px;
+    min-height: 220px;
     max-height: 420px;
     overflow-y: auto;
     font-family: Vazirmatn, monospace;
@@ -174,10 +204,8 @@
     unicode-bidi: plaintext;
   }
 
-  textarea::placeholder { color: #9ca3af; }
+  textarea::placeholder { color: var(--muted); }
 
-  /* فاز ۲: رندر پایه‌ی RTL خروجی — جهت پایه rtl، جهت هر پاراگراف بر اساس اولین حرف قوی
-     (unicode-bidi: plaintext)، حفظ خطوط و فاصله‌ها (pre-wrap) */
   .output {
     font-size: 1rem;
     line-height: 1.7;
@@ -191,87 +219,115 @@
     overflow-y: auto;
   }
 
-  .controls {
+  .char-count {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Action buttons */
+  .panel-actions {
     display: flex;
     gap: 0.6rem;
-    padding: 0.9rem 1rem;
-    border-top: 1px solid var(--border);
-    background: #f3f4f6;
-    border-bottom-right-radius: 9px;
-    border-bottom-left-radius: 9px;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
-  button {
+  .btn {
     font-family: inherit;
     font-size: 0.9rem;
-    padding: 0.55rem 1rem;
-    border: none;
-    border-radius: 6px;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-weight: 600;
-    transition: background 0.15s, transform 0.05s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: background 0.15s, transform 0.05s, border-color 0.15s;
   }
 
-  button.primary {
+  .btn.primary {
     background: var(--accent);
-    color: #fff;
+    color: #ffffff;
+    border-color: var(--accent);
   }
 
-  button.primary:hover { background: var(--accent-hover); }
-  button.primary:active { transform: translateY(1px); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
-  button.secondary {
-    background: #e5e7eb;
+  .btn.secondary {
+    background: var(--secondary-bg);
     color: var(--text);
   }
 
-  button.secondary:hover { background: #d1d5db; }
+  .btn.secondary:hover { background: var(--secondary-hover); }
 
-  button[disabled] {
+  .btn:active { transform: translateY(1px); }
+
+  .btn[disabled] {
     opacity: 0.55;
     cursor: not-allowed;
   }
 
-  .hint {
-    margin-top: 0.4rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-
-  footer {
-    padding: 1rem 1.5rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-    background: var(--panel-bg);
-    text-align: center;
-  }
-
+  /* Advanced settings accordion */
   .settings {
     max-width: 1280px;
-    margin: 0 auto 1rem;
+    margin: 0 auto 1.5rem;
     padding: 0 1.5rem;
     width: 100%;
   }
-  .settings details {
+
+  .settings-card {
     background: var(--panel-bg);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 0.6rem 1rem;
     box-shadow: var(--shadow);
+    overflow: hidden;
   }
-  .settings summary {
+
+  .settings-card summary {
+    list-style: none;
     cursor: pointer;
+    padding: 0.9rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--text);
+    user-select: none;
   }
+
+  .settings-card summary::-webkit-details-marker { display: none; }
+
+  .settings-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .settings-chevron {
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+
+  .settings-card[open] .settings-chevron {
+    transform: rotate(180deg);
+  }
+
+  .settings-body {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+
   .options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 0.5rem 1rem;
     margin-top: 0.8rem;
   }
+
   .options label {
     display: flex;
     align-items: center;
@@ -280,65 +336,103 @@
     cursor: pointer;
   }
 
+  .sample-row {
+    margin-top: 0.8rem;
+  }
+
+  /* Footer */
+  footer {
+    padding: 1rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--panel-bg);
+    text-align: center;
+  }
+
   @media (max-width: 700px) {
-    main { grid-template-columns: 1fr; padding: 1rem; }
-    header { padding: 1rem; }
+    main { grid-template-columns: 1fr; padding: 0.5rem 1rem 1rem; }
+    .app-header { padding: 1rem; }
     .settings { padding: 0 1rem; }
-    .controls { flex-wrap: wrap; }
+    .panel-actions { flex-wrap: wrap; }
     textarea { min-height: 200px; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>RTL Formatter <span>راست‌به‌چپ کردن متن</span></h1>
-  <button type="button" class="icon-btn" id="themeToggle" aria-label="تغییر تم">🌙</button>
+<header class="app-header">
+  <div class="header-title">
+    <h1>فرمت‌کننده متن فارسی</h1>
+    <p>متن خود را به‌صورت راست‌به‌چپ (RTL) مرتب کنید</p>
+  </div>
+  <button type="button" class="theme-toggle" id="themeToggle" aria-label="تغییر تم"><span class="theme-icon">☀️</span><span class="switch"><span class="switch-thumb"></span></span></button>
 </header>
 
 <main>
-  <section class="panel input-panel">
-    <header>
-      <h2>ورودی</h2>
-    </header>
-    <div class="body">
-      <textarea id="inputText" placeholder="متن فارسی که در ترمینال یا محیط LTR به‌هم ریخته است، اینجا بنویسید..."></textarea>
+  <div class="column">
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <h2>متن ورودی</h2>
+        <span class="panel-icon">📄</span>
+      </div>
+      <div class="panel-body">
+        <textarea id="inputText" placeholder="متن مورد نظر خود را اینجا وارد کنید..."></textarea>
+        <span class="char-count" id="inputCount">۰/۱۰۰۰</span>
+      </div>
+    </section>
+    <div class="panel-actions">
+      <button type="button" class="btn primary" id="formatBtn">✨ فرمت کردن متن</button>
+      <button type="button" class="btn secondary" id="clearBtn">↻ پاک کردن</button>
     </div>
-    <div class="controls">
-      <button type="button" class="secondary" id="sampleBtn">متن نمونه</button>
-      <button type="button" class="secondary" id="clearBtn">پاک کردن</button>
-      <button type="button" class="primary" id="formatBtn">فرمت‌سازی و نمایش خروجی</button>
-    </div>
-  </section>
+  </div>
 
-  <section class="panel">
-    <header>
-      <h2>خروجی (RTL)</h2>
-    </header>
-    <div class="body">
-      <div id="outputText" class="output" dir="rtl"></div>
+  <div class="column">
+    <section class="panel output-panel">
+      <div class="panel-header">
+        <h2>نتیجه خروجی</h2>
+        <span class="panel-icon">📋</span>
+      </div>
+      <div class="panel-body">
+        <div id="outputText" class="output" dir="rtl"></div>
+        <span class="char-count" id="outputCount">۰/۱۰۰۰</span>
+      </div>
+    </section>
+    <div class="panel-actions">
+      <button type="button" class="btn secondary" id="downloadBtn">⬇ دانلود</button>
+      <button type="button" class="btn secondary" id="copyBtn" disabled>کپی متن</button>
     </div>
-    <div class="controls">
-      <button type="button" class="secondary" id="clearOutputBtn">پاک کردن خروجی</button>
-      <button type="button" class="secondary" id="copyBtn" disabled>کپی خروجی</button>
-    </div>
-  </section>
+  </div>
 </main>
 
 <section class="settings">
-  <details>
-    <summary>تنظیمات فرمت‌سازی</summary>
-    <div class="options">
-      <label><input type="checkbox" id="optNormalize" checked> نرمال‌سازی نویسه‌ها</label>
-      <label><input type="checkbox" id="optUnwrap" checked> پیوستن خطوط شکسته</label>
-      <label><input type="checkbox" id="optDirection" checked> کنترل جهت ران‌های لاتین/عدد/URL</label>
-      <label><input type="checkbox" id="optAutoFormat" checked> فرمت خودکار هنگام تایپ</label>
+  <details class="settings-card">
+    <summary>
+      <span class="settings-summary-left">
+        <span>⚙️</span>
+        <span>تنظیمات پیشرفته</span>
+      </span>
+      <span class="settings-chevron">▾</span>
+    </summary>
+    <div class="settings-body">
+      <div class="options">
+        <label><input type="checkbox" id="optNormalize" checked> نرمال‌سازی نویسه‌ها</label>
+        <label><input type="checkbox" id="optUnwrap" checked> پیوستن خطوط شکسته</label>
+        <label><input type="checkbox" id="optDirection" checked> کنترل جهت ران‌های لاتین/عدد/URL</label>
+        <label><input type="checkbox" id="optAutoFormat" checked> فرمت خودکار هنگام تایپ</label>
+      </div>
+      <div class="sample-row">
+        <button type="button" class="btn secondary" id="sampleBtn">متن نمونه</button>
+      </div>
     </div>
   </details>
 </section>
 
+<!-- hidden compatibility button for clearing output only -->
+<button type="button" id="clearOutputBtn" hidden>پاک کردن خروجی</button>
+
 <footer>
-  RTL Formatter · HTML/CSS/JS خالی از وابستگی · فونت Vazirmatn
+  ابزاری ساده و سریع برای مرتب‌سازی متن‌های فارسی | ۲۰۲۶
 </footer>
 
 <script src="src/normalize.js"></script>
@@ -355,15 +449,14 @@
   const clearBtn = document.getElementById('clearBtn');
   const sampleBtn = document.getElementById('sampleBtn');
   const themeToggle = document.getElementById('themeToggle');
+  const downloadBtn = document.getElementById('downloadBtn');
   const optNormalize = document.getElementById('optNormalize');
   const optUnwrap = document.getElementById('optUnwrap');
   const optDirection = document.getElementById('optDirection');
   const optAutoFormat = document.getElementById('optAutoFormat');
+  const inputCount = document.getElementById('inputCount');
+  const outputCount = document.getElementById('outputCount');
 
-  // فاز ۲: جهت پایه‌ی خطوط فارسی که با کلمه‌ی لاتین (Git، npm، Error و...) شروع می‌شوند.
-  // با unicode-bidi: plaintext جهت پایه‌ی هر خط از اولین حرف قوی تعیین می‌شود؛ پس خطی مثل
-  // «Git یک ابزار است.» چپ‌به‌راست چیده می‌شد. اگر خط فارسی‌محور باشد (حروف فارسی >= لاتین)
-  // و اولین حرف قوی‌اش لاتین باشد، یک RLM (U+200F) به ابتدای خط اضافه می‌کنیم تا RTL بماند.
   const RLM = '\u200F';
   const STRONG_RTL_RE = /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
   const STRONG_LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u058F]/g;
@@ -384,9 +477,6 @@
     }).join('\n');
   }
 
-  // فاز ۳: موتور فرمت‌سازی — نرمال‌سازی نویسه‌ها + حفظ بلوک‌های کد + unwrap خطوط ترمینال
-  // + کنترل جهت ران‌های لاتین/عدد/URL با LRM.
-  // بلوک‌های کد (```...```) اصلاً نرمال‌سازی/unwrap/جهت‌دهی نمی‌شوند تا محتوای کد دست‌نخورده بماند.
   const RF = window.RtlFormatter || {};
   const normalizeText = RF.normalizeText || function (t) { return t; };
   const splitSegments = RF.splitSegments || function (t) { return [{ type: 'text', content: t }]; };
@@ -415,6 +505,10 @@
   if (optDirection) optDirection.checked = options.direction !== false;
   if (optAutoFormat) optAutoFormat.checked = options.autoFormat !== false;
 
+  function toFaDigits(n) {
+    return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+  }
+
   function formatText(text) {
     if (!text) return '';
     const opts = options;
@@ -430,15 +524,18 @@
     return ensureRtlBase(out);
   }
 
+  function updateCounts() {
+    if (inputCount) inputCount.textContent = toFaDigits(inputEl.value.length) + '/۱۰۰۰';
+    if (outputCount) outputCount.textContent = toFaDigits(outputEl.textContent.length) + '/۱۰۰۰';
+  }
+
   function updateOutput() {
     const value = inputEl.value;
     outputEl.textContent = formatText(value);
-    // فاز ۴: فعال بودن کپی بر اساس وجود خروجی (نه ورودی خام)؛ مثلاً ورودی فقط فاصله/خط خالی
-    // خروجی خالی می‌دهد و نباید کپی فعال باشد.
     copyBtn.disabled = !outputEl.textContent.trim();
+    updateCounts();
   }
 
-  // بازیابی ورودی ذخیره‌شده
   if (state.input) inputEl.value = state.input;
 
   formatBtn.addEventListener('click', function () {
@@ -448,10 +545,10 @@
 
   inputEl.addEventListener('input', function () {
     if (options.autoFormat !== false) updateOutput();
+    else updateCounts();
     saveState({ input: inputEl.value });
   });
 
-  // فاز ۴: کپی خروجی (دکمه + میان‌بر Ctrl+Shift+C)
   let copyResetTimer = null;
   async function copyOutput() {
     const text = outputEl.textContent;
@@ -462,7 +559,7 @@
       copyBtn.classList.add('primary');
       if (copyResetTimer) clearTimeout(copyResetTimer);
       copyResetTimer = setTimeout(function () {
-        copyBtn.textContent = 'کپی خروجی';
+        copyBtn.textContent = 'کپی متن';
         copyBtn.classList.remove('primary');
         copyResetTimer = null;
       }, 1500);
@@ -475,10 +572,10 @@
   }
   copyBtn.addEventListener('click', copyOutput);
 
-  // فاز ۴: پاک کردن خروجی (ورودی دست نمی‌خورد)
   clearOutputBtn.addEventListener('click', function () {
     outputEl.textContent = '';
     copyBtn.disabled = true;
+    updateCounts();
   });
 
   clearBtn.addEventListener('click', function () {
@@ -487,14 +584,27 @@
     copyBtn.disabled = true;
     saveState({ input: '' });
     inputEl.focus();
+    updateCounts();
   });
 
-  clearOutputBtn.addEventListener('click', function () {
-    outputEl.textContent = '';
-    copyBtn.disabled = true;
-  });
+  // download output
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function () {
+      const text = outputEl.textContent;
+      if (!text.trim()) return;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'output.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  }
 
-  // فاز ۴: میان‌برها — Ctrl+Enter فرمت‌سازی، Ctrl+Shift+C کپی خروجی
+  // shortcuts
   inputEl.addEventListener('keydown', function (e) {
     if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'Enter' || e.keyCode === 13)) {
       e.preventDefault();
@@ -510,13 +620,15 @@
     }
   });
 
-  // فرمت اولیه در صورت وجود ورودی ذخیره‌شده
   if (inputEl.value) updateOutput();
   copyBtn.disabled = !outputEl.textContent.trim();
+  updateCounts();
 
-  // تم
+  // theme
   function applyThemeIcon() {
-    themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+    const icon = document.querySelector('.theme-icon');
+    if (!icon) return;
+    icon.textContent = document.documentElement.dataset.theme === 'dark' ? '🌙' : '☀️';
   }
   applyThemeIcon();
   themeToggle.addEventListener('click', function () {
@@ -526,16 +638,18 @@
     applyThemeIcon();
   });
 
-  // متن نمونه
+  // sample text
   const SAMPLE_TEXT = 'كتاب من   خوب است\nاين يك متن\nشكسته است كه\nبايد به هم بچسبد.\nسلام world. خوبی؟\nزبان C++ خوب است\nدما -5 درجه است\nبه https://example.com/a-b مراجعه کن.\nGit یک ابزار است.';
-  sampleBtn.addEventListener('click', function () {
-    inputEl.value = SAMPLE_TEXT;
-    saveState({ input: inputEl.value });
-    updateOutput();
-    inputEl.focus();
-  });
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function () {
+      inputEl.value = SAMPLE_TEXT;
+      saveState({ input: inputEl.value });
+      updateOutput();
+      inputEl.focus();
+    });
+  }
 
-  // تنظیمات
+  // options
   function persistOptions() {
     options.normalize = !!optNormalize.checked;
     options.unwrap = !!optUnwrap.checked;
