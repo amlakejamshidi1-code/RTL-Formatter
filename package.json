@@ -1,0 +1,11 @@
+{
+  "name": "rtl-formatter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Online formatter that turns broken LTR Persian text into clean RTL output.",
+  "scripts": {
+    "test": "node --test 'tests/*.test.mjs'",
+    "test:e2e": "node tests/browser/e2e-index.mjs && node tests/browser/e2e-phase4.mjs && node tests/browser/e2e-phase5.mjs && node tests/browser/e2e-phase6.mjs",
+    "test:all": "npm test && npm run test:e2e"
+  }
+}

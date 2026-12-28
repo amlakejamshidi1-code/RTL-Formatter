@@ -51,9 +51,11 @@ const html = readFileSync(resolve(root, 'index.html'), 'utf8');
 const injected = html.replace('</body>', driver + '\n</body>');
 writeFileSync(tmpPath, injected);
 
+const chromeBin = process.env.CHROME_BIN || process.env.CHROME_PATH || 'google-chrome';
+
 let dom = '';
 try {
-  dom = execFileSync('google-chrome', [
+  dom = execFileSync(chromeBin, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--dump-dom',
     'file://' + tmpPath,
   ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

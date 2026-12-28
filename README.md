@@ -14,22 +14,35 @@
 - حفظ بلوک‌های کد (```...```) دست‌نخورده
 - کنترل جهت ران‌های لاتین/عدد/URL در متن فارسی با LRM/RLM
 - دکمه‌ی کپی خروجی
-- دکمه‌ی پاک‌کردن خروجی
+- دکمه‌ی پاک کردن خروجی
+- تم تاریک/روشن و ذخیره‌ی تنظیمات در مرورگر
 
 ## وضعیت پروژه
 
-این پروژه در حال ساخت است. فازبندی مراحل در [`HANDOFF.md`](./HANDOFF.md) ثبت شده است.
-فازهای ۰ تا ۴ کامل شده‌اند (اسکلت UI، رندر پایه‌ی RTL، موتور فرمت‌سازی متن در `src/`، کپی/پاک‌کردن و میان‌برها).
+فازهای ۰ تا ۶ کامل شده‌اند (اسکلت UI، رندر پایه‌ی RTL، موتور فرمت‌سازی متن در `src/`، کپی/پاک‌کردن و میان‌برها، صیقل و پایداری، تست و انتشار).
+
+سایت زنده: https://amlakejamshidi1-code.github.io/RTL-Formatter/
 
 ## تست
 
+```sh
+npm test                  # تست‌های واحد ماژول‌ها
+npm run test:e2e          # تست‌های E2E با Chrome headless
+npm run test:all           # همه‌ی تست‌ها
 ```
-node --test 'tests/*.test.mjs'        # تست‌های واحد ماژول‌ها
-node tests/browser/e2e-index.mjs      # تست E2E روی index.html با Chrome headless
-node tests/browser/e2e-phase4.mjs     # تست فاز ۴: کپی، پاک‌کردن خروجی و میان‌برها
+
+دستورهای معادل:
+
+```sh
+node --test 'tests/*.test.mjs'
+node tests/browser/e2e-index.mjs
+node tests/browser/e2e-phase4.mjs
+node tests/browser/e2e-phase5.mjs
+node tests/browser/e2e-phase6.mjs
 ```
 
 ## اجرا
 
 استک: HTML / CSS / JavaScript خالص (بدون build). فایل اصلی `index.html` است و در مرورگر باز می‌شود.
 ماژول‌های موتور فرمت‌سازی در `src/` هستند (`normalize.js`، `segments.js`، `unwrap.js`، `direction.js`).
+CI در `.github/workflows/ci.yml` تست‌های واحد و E2E را با Google Chrome اجرا می‌کند.
