@@ -228,6 +228,7 @@
       <div id="outputText" class="output" dir="rtl"></div>
     </div>
     <div class="controls">
+      <button type="button" class="secondary" id="clearOutputBtn">پاک کردن خروجی</button>
       <button type="button" class="secondary" id="copyBtn" disabled>کپی خروجی</button>
     </div>
   </section>
@@ -247,6 +248,7 @@
   const outputEl = document.getElementById('outputText');
   const formatBtn = document.getElementById('formatBtn');
   const copyBtn = document.getElementById('copyBtn');
+  const clearOutputBtn = document.getElementById('clearOutputBtn');
   const clearBtn = document.getElementById('clearBtn');
 
   // فاز ۲: جهت پایه‌ی خطوط فارسی که با کلمه‌ی لاتین (Git، npm، Error و...) شروع می‌شوند.
@@ -297,7 +299,9 @@
   function updateOutput() {
     const value = inputEl.value;
     outputEl.textContent = formatText(value);
-    copyBtn.disabled = !value.trim();
+    // فاز ۴: فعال بودن کپی بر اساس وجود خروجی (نه ورودی خام)؛ مثلاً ورودی فقط فاصله/خط خالی
+    // خروجی خالی می‌دهد و نباید کپی فعال باشد.
+    copyBtn.disabled = !outputEl.textContent.trim();
   }
 
   formatBtn.addEventListener('click', function () {
@@ -308,20 +312,34 @@
 
   inputEl.addEventListener('input', updateOutput);
 
-  copyBtn.addEventListener('click', async function () {
+  // فاز ۴: کپی خروجی (دکمه + میان‌بر Ctrl+Shift+C)
+  let copyResetTimer = null;
+  async function copyOutput() {
     const text = outputEl.textContent;
+    if (!text.trim()) return;
     try {
       await navigator.clipboard.writeText(text);
-      const prev = copyBtn.textContent;
       copyBtn.textContent = 'کپی شد ✓';
       copyBtn.classList.add('primary');
-      setTimeout(function () {
-        copyBtn.textContent = prev;
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(function () {
+        copyBtn.textContent = 'کپی خروجی';
         copyBtn.classList.remove('primary');
+        copyResetTimer = null;
       }, 1500);
     } catch (err) {
       console.error('کپی انجام نشد:', err);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = 'کپی نشد';
+      setTimeout(function () { copyBtn.textContent = prev; }, 1500);
     }
+  }
+  copyBtn.addEventListener('click', copyOutput);
+
+  // فاز ۴: پاک کردن خروجی (ورودی دست نمی‌خورد)
+  clearOutputBtn.addEventListener('click', function () {
+    outputEl.textContent = '';
+    copyBtn.disabled = true;
   });
 
   clearBtn.addEventListener('click', function () {
@@ -329,6 +347,22 @@
     outputEl.textContent = '';
     copyBtn.disabled = true;
     inputEl.focus();
+  });
+
+  // فاز ۴: میان‌برها — Ctrl+Enter فرمت‌سازی، Ctrl+Shift+C کپی خروجی
+  inputEl.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && (e.key === 'Enter' || e.keyCode === 13)) {
+      e.preventDefault();
+      formatBtn.click();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && !e.altKey && (e.key === 'C' || e.key === 'c' || e.keyCode === 67)) {
+      if (!copyBtn.disabled) {
+        e.preventDefault();
+        copyOutput();
+      }
+    }
   });
 })();
 </script>
